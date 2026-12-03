@@ -6,6 +6,7 @@ Stages: todo · doing · stuck · review · done · skip — Priority: P1 (highe
 
 | ID | Task | Stage | Priority | Due | Lead | Tags | Plan | PR | Notes |
 |----|------|-------|----------|-----|------|------|------|----|-------|
+| review-lows | Fix the low-severity leftovers from the #6 and #9 reviews (sticky proof failure, silent punks.png failure, connect modal during reconnect, netFlag constant drift, Minted! flash, replaced tx read as success) | doing | P3 | | Snax | cleanup,wallet | plans/review-lows.md | | 2026-11-18 reviews |
 
 ## Done
 
