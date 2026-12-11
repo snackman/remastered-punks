@@ -226,3 +226,7 @@ Scripts go in the session scratchpad and import `chromium` from `/Users/samweinr
 1. Item 1: is a manual "Proof unavailable · Retry" button enough, or do you also want one silent automatic retry before the button appears?
 2. Item 2: is a small inline notice with Retry on Home/My Punks/Lookup the right visible state, rather than putting the full-page "Couldn't load punk data" error back for punks.png?
 3. Item 6: are you OK doing the cancel and speed-up checks on Sepolia with MetaMask? They are the only way to see those paths for real.
+
+## Decisions (Snax, 2026-12-11, relayed via orchestrator)
+- Proof failure: Retry button only, no silent auto-retry.
+- Sprite (punks.png) failure: small inline notice with Retry, not the full-page error.
