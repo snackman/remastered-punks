@@ -859,11 +859,6 @@
   cursor: not-allowed;
 }
 
-.mint-button.success {
-  background: #2a9d4a;
-  border-color: #2a9d4a;
-}
-
 .minted-badge {
   background: #2a9d4a;
   padding: 11px 20px;
@@ -1005,4 +1000,16 @@
 @media (max-width: 400px) {
   .input-row { flex-wrap: wrap; }
   .input-row input { flex: 1 1 160px; width: auto; }
+}
+
+.load-notice {
+  margin: 12px auto;
+  max-width: 560px;
+  padding: 8px 12px;
+  background: #fdecec;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #c0392b;
+  font-weight: 600;
+  text-align: center;
 }

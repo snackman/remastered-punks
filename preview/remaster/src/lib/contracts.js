@@ -1,4 +1,5 @@
-import { IS_MAINNET, SUPPORTED_CHAIN_IDS } from './network';
+import { IS_MAINNET, SUPPORTED_CHAIN_IDS, TARGET_CHAIN } from './network';
+import { TARGET_CONTRACT, TARGET_EXPLORER } from './netFlag';
 import { CRYPTOPUNKS_ABI, ERC721_OWNER_OF_ABI, PUNK_WRAPPERS } from './ownedPunks';
 import { SEPOLIA_REMASTERED_PUNKS, SEPOLIA_CRYPTOPUNKS_MOCK } from './networkEnv';
 
@@ -112,4 +113,15 @@ export function getCryptoPunksAddress(chainId) {
   if (chainId === 11155111) return CONTRACTS.sepolia.cryptoPunks;
   if (chainId === 1) return CONTRACTS.mainnet.cryptoPunks;
   return null;
+}
+
+// DEV-only drift check: the dependency-free flags in netFlag.js (used by the shell) must
+// agree with the viem-derived values here. Stripped from production builds.
+if (import.meta.env.DEV) {
+  if ((getContractAddress(TARGET_CHAIN.id) || null) !== (TARGET_CONTRACT || null)) {
+    console.error('netFlag.js TARGET_CONTRACT disagrees with contracts.js getContractAddress');
+  }
+  if (TARGET_EXPLORER !== TARGET_CHAIN.blockExplorers?.default.url) {
+    console.error('netFlag.js TARGET_EXPLORER disagrees with the viem chain explorer');
+  }
 }

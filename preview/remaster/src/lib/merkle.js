@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { dataUrl } from './dataUrl';
 import { createProofLoader, proofFetcher } from './merkleLoader';
 
@@ -22,25 +22,29 @@ const loadProof = createProofLoader(
     : proofFetcher((u) => fetch(u), (id) => dataUrl(`proofs/${id}.json`)),
 );
 
-// Returns { proof, status }. status: 'loading' | 'ready' | 'error'. Ineligible ids
+// Returns { proof, status, retry }. status: 'loading' | 'ready' | 'error'. Ineligible ids
 // are 'ready' with no proof and never fetch. Matches remasterState()'s merkleStatus.
+// retry() re-fetches after an 'error' (the loader evicts failed promises) without a remount.
 export function useMerkleProof(id, eligible) {
-  const [result, setResult] = useState({ id: null, proof: undefined, status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState({ key: null, proof: undefined, status: 'loading' });
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  const key = `${id}:${attempt}`;
 
   useEffect(() => {
     if (!eligible) return;
     let cancelled = false;
     loadProof(id).then(
-      (proof) => { if (!cancelled) setResult({ id, proof, status: 'ready' }); },
+      (proof) => { if (!cancelled) setResult({ key, proof, status: 'ready' }); },
       (e) => {
         console.warn(`Merkle proof ${id} not loaded:`, e);
-        if (!cancelled) setResult({ id, proof: undefined, status: 'error' });
+        if (!cancelled) setResult({ key, proof: undefined, status: 'error' });
       },
     );
     return () => { cancelled = true; };
-  }, [id, eligible]);
+  }, [id, eligible, key]);
 
-  if (!eligible) return { proof: undefined, status: 'ready' };
-  if (result.id !== id) return { proof: undefined, status: 'loading' };
-  return { proof: result.proof, status: result.status };
+  if (!eligible) return { proof: undefined, status: 'ready', retry };
+  if (result.key !== key) return { proof: undefined, status: 'loading', retry };
+  return { proof: result.proof, status: result.status, retry };
 }

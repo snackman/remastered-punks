@@ -1,6 +1,7 @@
 import { Component, useState, useEffect, useCallback, lazy, Suspense } from 'react';
 
 import { loadSpriteSheet, loadPunksComposite, originalsLoaded } from './lib/sprites';
+import { useOriginalsStatus } from './lib/useOriginalsReady';
 import { loadPunkData, loadPunkDataCompact, loadEligiblePunks } from './lib/data';
 import { dataUrl } from './lib/dataUrl';
 import { initEligibility } from './lib/eligibility';
@@ -93,6 +94,8 @@ function AppContent({ punkData, eligiblePunks, assetsLoaded, loadError, onRetry 
 
   const contractAddress = TARGET_CONTRACT;
   const explorer = TARGET_EXPLORER;
+  const originalsStatus = useOriginalsStatus();
+  const retryOriginals = () => loadPunksComposite(dataUrl('punks.png')).catch((e) => console.warn('punks.png not loaded:', e));
 
   // Load the wallet chunk: right away on the wallet tabs (deep links included), otherwise
   // once the shell is up and the browser is idle, so reconnecting users get their wallet
@@ -159,6 +162,12 @@ function AppContent({ punkData, eligiblePunks, assetsLoaded, loadError, onRetry 
       </header>
 
       <main>
+        {assetsLoaded && !loadError && originalsStatus === 'error' && activeTab !== 'gallery' && (
+          <div className="load-notice" role="alert">
+            Couldn&apos;t load the original punk images.{' '}
+            <button className="link-button" onClick={retryOriginals}>Retry</button>
+          </div>
+        )}
         {loadError ? (
           <div className="error" role="alert">
             <p>Couldn&apos;t load punk data. {loadError}</p>
