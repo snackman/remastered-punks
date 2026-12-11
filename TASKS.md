@@ -6,12 +6,12 @@ Stages: todo · doing · stuck · review · done · skip — Priority: P1 (highe
 
 | ID | Task | Stage | Priority | Due | Lead | Tags | Plan | PR | Notes |
 |----|------|-------|----------|-----|------|------|------|----|-------|
-| review-lows | Fix the low-severity leftovers from the #6 and #9 reviews (sticky proof failure, silent punks.png failure, connect modal during reconnect, netFlag constant drift, Minted! flash, replaced tx read as success) | review | P3 | | Snax | cleanup,wallet | plans/review-lows.md | #12 | 2026-11-18 reviews |
 
 ## Done
 
 | ID | Task | Priority | Done | PR | Notes |
 |----|------|----------|------|----|-------|
+| review-lows | Proof Retry, sprite-failure notice, reconnect-aware connect modal (1.5 s cap), netFlag drift guard, Minted badge timing, cancelled/replaced mint shows Not minted | P3 | 2026-12-11 | #12 | items 5–6 need Snax's Sepolia wallet check |
 | repo-cleanup | API error handling (500 + no-store), dev pages out of prod, in-app gallery punk links, untrack settings.local.json | P3 | 2026-11-18 | #11 | |
 | gallery-virtualize | Windowed gallery (23k→~200 nodes), pixel-even 4× sprites, readable chips; lazy traits canvases | P2 | 2026-11-18 | #10 | id/+N links made in-app in #11 |
 | perf-caching-startup | Cache headers, parallel startup, per-punk proofs, lazy wallet stack (236→65 KB initial JS) | P2 | 2026-11-18 | #9 | also covered repo-cleanup stale merkle/api helpers/cached 404s/data copy |
