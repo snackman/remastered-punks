@@ -20,9 +20,10 @@ test('Sepolia addresses are checksummed', () => {
 
 test('shell flag modules stay dependency-free and literal-free', () => {
   const flag = read('./netFlag.js');
-  const imports = [...flag.matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]);
+  const imports = [...flag.matchAll(/\bimport\b(?!\.)[^'"]*?['"]([^'"]+)['"]/g)].map((m) => m[1]);
   assert.deepEqual(imports, ['./netAddresses']);
-  assert.doesNotMatch(read('./netAddresses.js'), /^import /m);
-  const code = flag.replace(/\/\/.*$/gm, '');
+  assert.doesNotMatch(read('./netAddresses.js'), /\bimport\b(?!\.)/);
+  // Strip line comments only (not the // inside a URL literal).
+  const code = flag.replace(/(^|\s)\/\/.*$/gm, '$1');
   assert.doesNotMatch(code, /etherscan\.io|11155111|0x[0-9a-fA-F]{6,}/);
 });

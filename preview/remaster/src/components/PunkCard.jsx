@@ -91,7 +91,9 @@ function PunkCard({ punk, showRemastered = true }) {
     isLoading: isConfirming, isSuccess, isError: receiptFailed,
   } = useWaitForTransactionReceipt({ hash,
     chainId: TARGET_CHAIN.id,
-    query: { retry: 1 },
+    // No retry: a retry re-waits on the original hash, which after a replacement is gone,
+    // so viem would poll forever and the button would stay on "Minting...".
+    query: { retry: 0 },
     // viem resolves with the replacement's receipt; remember why so a cancel isn't "Minted".
     onReplaced: (r) => setReplacement({
       hash: r.replacedTransaction.hash, reason: r.reason, newHash: r.transaction.hash,

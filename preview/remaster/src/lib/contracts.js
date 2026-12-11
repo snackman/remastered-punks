@@ -118,7 +118,7 @@ export function getCryptoPunksAddress(chainId) {
 // DEV-only drift check: the dependency-free flags in netFlag.js (used by the shell) must
 // agree with the viem-derived values here. Stripped from production builds.
 if (import.meta.env.DEV) {
-  if ((getContractAddress(TARGET_CHAIN.id) ?? null) !== (TARGET_CONTRACT ?? null)) {
+  if ((getContractAddress(TARGET_CHAIN.id) || null) !== (TARGET_CONTRACT || null)) {
     console.error('netFlag.js TARGET_CONTRACT disagrees with contracts.js getContractAddress');
   }
   if (TARGET_EXPLORER !== TARGET_CHAIN.blockExplorers?.default.url) {
