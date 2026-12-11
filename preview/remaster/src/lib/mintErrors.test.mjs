@@ -56,3 +56,20 @@ test('other errors show only the first line', () => {
   e.shortMessage = 'first line\nsecond line';
   assert.equal(describeTxError(e).message, 'first line');
 });
+
+import { mintOutcome } from './mintErrors.js';
+
+test('mintOutcome: success vs cancelled/replaced/reverted', () => {
+  const H = '0xaaa';
+  const N = '0xbbb';
+  const rep = (reason, hash = H) => ({ hash, reason, newHash: N });
+  assert.deepEqual(mintOutcome({}), { state: 'idle', txHash: undefined });
+  assert.deepEqual(mintOutcome({ hash: H }), { state: 'pending', txHash: H });
+  assert.deepEqual(mintOutcome({ hash: H, isSuccess: true }), { state: 'success', txHash: H });
+  assert.deepEqual(mintOutcome({ hash: H, isError: true }), { state: 'reverted', txHash: H });
+  assert.deepEqual(mintOutcome({ hash: H, isSuccess: true, replacement: rep('repriced') }), { state: 'success', txHash: N });
+  assert.deepEqual(mintOutcome({ hash: H, isSuccess: true, replacement: rep('cancelled') }), { state: 'cancelled', txHash: N });
+  assert.deepEqual(mintOutcome({ hash: H, isSuccess: true, replacement: rep('replaced') }), { state: 'replaced', txHash: N });
+  assert.deepEqual(mintOutcome({ hash: H, isSuccess: true, replacement: rep('cancelled', '0xold') }), { state: 'success', txHash: H });
+  assert.deepEqual(mintOutcome({ hash: H, isError: true, replacement: rep('repriced') }), { state: 'reverted', txHash: N });
+});

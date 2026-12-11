@@ -3,17 +3,22 @@ import { ConnectButton, useConnectModal } from '@rainbow-me/rainbowkit';
 import { useAccount, useSwitchChain } from 'wagmi';
 import { IS_MAINNET, TARGET_CHAIN } from '../lib/network';
 import { useNetwork } from '../lib/useNetwork';
+import { SEPOLIA_EXPLORER } from '../lib/netAddresses';
 
 // Opens the connect modal once, for a click on the pre-load placeholder button.
 function AutoOpenConnect() {
   const { openConnectModal } = useConnectModal();
+  const { status } = useAccount();
   const done = useRef(false);
   useEffect(() => {
-    if (openConnectModal && !done.current) {
+    if (done.current) return;
+    if (status === 'connected') { done.current = true; return; } // reconnected: no prompt
+    if (status === 'disconnected' && openConnectModal) {         // settled, nobody to restore
       done.current = true;
       openConnectModal();
     }
-  }, [openConnectModal]);
+    // 'connecting' / 'reconnecting': wait for wagmi's reconnect() to settle
+  }, [status, openConnectModal]);
   return null;
 }
 
@@ -49,7 +54,7 @@ function WalletHeader({ autoOpenConnect }) {
               chainName: 'Sepolia',
               nativeCurrency: { name: 'Sepolia Ether', symbol: 'ETH', decimals: 18 },
               rpcUrls: ['https://ethereum-sepolia-rpc.publicnode.com', 'https://rpc.sepolia.org'],
-              blockExplorerUrls: ['https://sepolia.etherscan.io'],
+              blockExplorerUrls: [SEPOLIA_EXPLORER],
             }],
           });
         } else {

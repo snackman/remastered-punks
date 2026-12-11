@@ -21,20 +21,42 @@ export async function loadSpriteSheet(spriteSheetPath) {
   return spriteSheet;
 }
 
-// Subscribers for "the punks.png composite finished loading" (see useOriginalsReady).
+// Subscribers for "the punks.png composite changed status" (see useOriginalsReady).
 const originalsListeners = new Set();
+let compositeStatus = 'idle'; // 'idle' | 'loading' | 'ready' | 'error'
+let compositePromise = null;
+const setCompositeStatus = (st) => {
+  compositeStatus = st;
+  originalsListeners.forEach((fn) => fn());
+};
 export const originalsLoaded = () => punksComposite !== null;
+export const originalsStatus = () => compositeStatus;
 export function subscribeOriginals(fn) {
   originalsListeners.add(fn);
   return () => originalsListeners.delete(fn);
 }
 
 // punks.png (848 KB) is only needed to draw ORIGINAL punks, so the app starts it in
-// parallel with the critical files and never awaits it before first paint.
-export async function loadPunksComposite(punksCompositePath) {
-  punksComposite = await loadImage(punksCompositePath);
-  originalsListeners.forEach((fn) => fn());
-  return punksComposite;
+// parallel with the critical files and never awaits it before first paint. Deduped: a
+// second call while loading (or after success) reuses the first; a failure can be retried.
+export function loadPunksComposite(punksCompositePath) {
+  if (punksComposite) return Promise.resolve(punksComposite);
+  if (compositePromise) return compositePromise;
+  setCompositeStatus('loading');
+  compositePromise = loadImage(punksCompositePath).then(
+    (img) => {
+      punksComposite = img;
+      compositePromise = null;
+      setCompositeStatus('ready');
+      return img;
+    },
+    (e) => {
+      compositePromise = null;
+      setCompositeStatus('error');
+      throw e;
+    },
+  );
+  return compositePromise;
 }
 
 export async function loadAssets(spriteSheetPath, punksCompositePath) {
